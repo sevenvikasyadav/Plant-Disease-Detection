@@ -17,6 +17,8 @@
         content="AI-powered plant disease detection using EfficientNetB0 and Grad-CAM."
     >
 
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='style.css') }}"
@@ -39,7 +41,7 @@
         <div class="brand">
 
             <div class="brand-icon">
-                🌿
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="LeafSight Logo">
             </div>
 
             <span>
@@ -501,7 +503,8 @@
     <footer>
 
         <div class="footer-brand">
-            🌿 LeafSight
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="LeafSight Logo">
+            LeafSight
         </div>
 
         <p>
