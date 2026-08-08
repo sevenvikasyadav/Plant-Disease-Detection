@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>LeafSight | Plant Disease Detection</title>
+
+    <meta
+        name="description"
+        content="AI-powered plant disease detection using EfficientNetB0 and Grad-CAM."
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="app-shell">
+
+
+    <!-- =========================================================
+         NAVBAR
+         ========================================================= -->
+
+    <nav class="navbar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                🌿
+            </div>
+
+            <span>
+                LeafSight
+            </span>
+
+        </div>
+
+        <div class="nav-model">
+            EfficientNetB0
+        </div>
+
+    </nav>
+
+
+
+    <!-- =========================================================
+         HERO
+         ========================================================= -->
+
+    <header class="hero">
+
+        <div class="hero-badge">
+            <span class="status-dot"></span>
+            AI-Powered Plant Health Analysis
+        </div>
+
+        <h1>
+            Identify plant diseases<br>
+            <span>with AI.</span>
+        </h1>
+
+        <p>
+            Upload a plant image and let our fine-tuned
+            EfficientNetB0 model identify the most likely
+            disease and highlight the regions influencing
+            its prediction.
+        </p>
+
+    </header>
+
+
+
+    <!-- =========================================================
+         MAIN
+         ========================================================= -->
+
+    <main>
+
+
+        <!-- =====================================================
+             UPLOAD CARD
+             ===================================================== -->
+
+        <section
+            id="uploadSection"
+            class="glass-card upload-card"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        STEP 01
+                    </span>
+
+                    <h2>
+                        Upload a plant image
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <!-- Drop Zone -->
+
+            <div
+                id="dropZone"
+                class="drop-zone"
+            >
+
+                <div class="upload-symbol">
+                    ↑
+                </div>
+
+                <h3>
+                    Drop your image here
+                </h3>
+
+                <p>
+                    or choose an image from your device
+                </p>
+
+                <label
+                    for="imageInput"
+                    class="choose-button"
+                >
+                    Choose Image
+                </label>
+
+                <input
+                    type="file"
+                    id="imageInput"
+                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                    hidden
+                >
+
+                <div class="supported-formats">
+                    JPG · JPEG · PNG · WEBP
+                </div>
+
+                <div class="max-size">
+                    MAXIMUM SIZE: 10 MB
+                </div>
+            </div>
+
+
+            <!-- Preview -->
+
+            <div
+                id="previewContainer"
+                class="preview-container hidden"
+            >
+
+                <div class="preview-wrapper">
+
+                    <img
+                        id="imagePreview"
+                        src=""
+                        alt="Selected plant image"
+                    >
+
+                </div>
+
+                <button
+                    id="removeButton"
+                    class="secondary-button"
+                >
+                    Remove image
+                </button>
+
+            </div>
+
+
+            <!-- Analyze -->
+
+            <button
+                id="predictButton"
+                class="primary-button"
+                disabled
+            >
+
+                <span>
+                    Analyze Image
+                </span>
+
+                <span class="button-arrow">
+                    →
+                </span>
+
+            </button>
+
+
+            <!-- Loading -->
+
+            <div
+                id="loading"
+                class="loading hidden"
+            >
+
+                <div class="loader"></div>
+
+                <span>
+                    Analyzing your image...
+                </span>
+
+            </div>
+
+
+            <!-- Error -->
+
+            <div
+                id="errorMessage"
+                class="error-message hidden"
+            ></div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             RESULTS
+             ===================================================== -->
+
+        <section
+            id="results"
+            class="results-section hidden"
+        >
+
+
+            <!-- Result heading -->
+
+            <div class="result-section-header">
+
+                <div>
+
+                    <span class="eyebrow">
+                        STEP 02
+                    </span>
+
+                    <h2>
+                        Analysis complete
+                    </h2>
+
+                </div>
+
+                <span class="model-pill">
+                    EfficientNetB0
+                </span>
+
+            </div>
+
+
+
+            <!-- Main result -->
+
+            <div class="result-grid">
+
+
+                <!-- Prediction -->
+
+                <div class="glass-card prediction-card">
+
+                    <span class="eyebrow">
+                        MOST LIKELY DIAGNOSIS
+                    </span>
+
+                    <h3
+                        id="predictedClass"
+                        class="predicted-class"
+                    >
+                        —
+                    </h3>
+
+
+                    <div class="confidence-block">
+
+                        <div class="confidence-header">
+
+                            <span>
+                                Model confidence
+                            </span>
+
+                            <strong
+                                id="confidenceValue"
+                            >
+                                0%
+                            </strong>
+
+                        </div>
+
+
+                        <div class="confidence-track">
+
+                            <div
+                                id="confidenceProgress"
+                                class="confidence-progress"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="prediction-note">
+
+                        <span class="note-icon">
+                            i
+                        </span>
+
+                        <p>
+                            Confidence represents the model's
+                            estimated probability for this
+                            prediction. It should not be
+                            considered a professional diagnosis.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Top 3 -->
+
+                <div class="glass-card top-card">
+
+                    <span class="eyebrow">
+                        ALTERNATIVE PREDICTIONS
+                    </span>
+
+                    <h3>
+                        Top 3 results
+                    </h3>
+
+                    <div
+                        id="topPredictions"
+                        class="top-predictions"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 EXPLAINABLE AI
+                 ================================================= -->
+
+            <div class="glass-card explain-card">
+
+                <div class="explain-header">
+
+                    <div>
+
+                        <span class="eyebrow">
+                            STEP 03 · EXPLAINABLE AI
+                        </span>
+
+                        <h2>
+                            Why did the model make this prediction?
+                        </h2>
+
+                        <p>
+                            Grad-CAM highlights image regions that
+                            contributed most strongly to the
+                            model's predicted class.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="gradcam-layout">
+
+                    <div class="gradcam-image-container">
+
+                        <img
+                            id="gradcamImage"
+                            src=""
+                            alt="Grad-CAM visualization"
+                        >
+
+                    </div>
+
+
+                    <div class="explain-info">
+
+                        <div class="explain-point">
+
+                            <span class="point-number">
+                                01
+                            </span>
+
+                            <div>
+
+                                <strong>
+                                    Prediction-focused regions
+                                </strong>
+
+                                <p>
+                                    Brighter regions indicate areas
+                                    that contributed more strongly
+                                    to the model's prediction.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="explain-point">
+
+                            <span class="point-number">
+                                02
+                            </span>
+
+                            <div>
+
+                                <strong>
+                                    Model interpretability
+                                </strong>
+
+                                <p>
+                                    Grad-CAM provides a visual
+                                    explanation of the features
+                                    influencing the classification.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="explain-point">
+
+                            <span class="point-number">
+                                03
+                            </span>
+
+                            <div>
+
+                                <strong>
+                                    Not a medical diagnosis
+                                </strong>
+
+                                <p>
+                                    The result is an AI prediction
+                                    intended for research and
+                                    educational purposes.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- New analysis -->
+
+            <button
+                id="newAnalysisButton"
+                class="secondary-button new-analysis"
+            >
+                ← Analyze another image
+            </button>
+
+
+        </section>
+
+    </main>
+
+
+
+    <!-- =========================================================
+         FOOTER
+         ========================================================= -->
+
+    <footer>
+
+        <div class="footer-brand">
+            🌿 LeafSight
+        </div>
+
+        <p>
+            Explainable Plant disease classification using
+            EfficientNetB0 and Grad-CAM.
+        </p>
+
+        <p>
+            © 2026 Vikas Yadav. @sevenvikasyadav. All rights reserved.
+        </p>
+
+        <span>
+            This project is for research and educational purposes only.
+        </span>
+
+    </footer>
+
+
+</div>
+
+
+<script
+    src="{{ url_for('static', filename='script.js') }}"
+></script>
+
+</body>
+
+</html>
