@@ -2,7 +2,7 @@
 
 **AI-powered plant disease detection using Fine-Tuned EfficientNetB0 and Grad-CAM Explainable AI.**
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-326b45)](LIVE_DEMO_URL)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-326b45)](https://leafsight.onrender.com/)
 [![Python](https://img.shields.io/badge/Python-3.11-blue)](https://www.python.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-orange)](https://www.tensorflow.org/)
 [![Flask](https://img.shields.io/badge/Backend-Flask-black)](https://flask.palletsprojects.com/)
